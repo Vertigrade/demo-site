@@ -9,9 +9,10 @@ import { specimenById, terrainHeight } from '@/lib/orbital-data';
 import { createAstronautAnimations } from '@/lib/character-animations';
 import { findPath, isBlocked } from './navigation';
 import { useMovementKeys } from './controls';
+import { assetPath } from '@/lib/config';
 const UP = new THREE.Vector3(0, 1, 0);
 export default function Astronaut({ tracked }: { tracked: THREE.Vector3 }) {
-  const gltf = useGLTF('/models/astronaut.glb'); const model = useMemo(() => gltf.scene.clone(true), [gltf.scene]); const keys = useMovementKeys(); const camera = useThree(s => s.camera); const navigationTick = useExpedition(s => s.navigationTick); const waypoint = useExpedition(s => s.waypoint); const path = useRef<[number, number][]>([]); const tick = useRef(0), footstep = useRef(0), reaction = useRef(0), lastDiscovery = useRef(useExpedition.getState().profile.discoveries.length), lastAwakened = useRef(useExpedition.getState().profile.awakened); const current = useRef(''); const direction = useMemo(() => new THREE.Vector3(), []), forward = useMemo(() => new THREE.Vector3(), []), right = useMemo(() => new THREE.Vector3(), []);
+  const gltf = useGLTF(assetPath('/models/astronaut.glb')); const model = useMemo(() => gltf.scene.clone(true), [gltf.scene]); const keys = useMovementKeys(); const camera = useThree(s => s.camera); const navigationTick = useExpedition(s => s.navigationTick); const waypoint = useExpedition(s => s.waypoint); const path = useRef<[number, number][]>([]); const tick = useRef(0), footstep = useRef(0), reaction = useRef(0), lastDiscovery = useRef(useExpedition.getState().profile.discoveries.length), lastAwakened = useRef(useExpedition.getState().profile.awakened); const current = useRef(''); const direction = useMemo(() => new THREE.Vector3(), []), forward = useMemo(() => new THREE.Vector3(), []), right = useMemo(() => new THREE.Vector3(), []);
   const mixer = useMemo(() => new THREE.AnimationMixer(model), [model]);
   const clips = useMemo(() => (gltf.animations.length ? gltf.animations : createAstronautAnimations()), [gltf.animations]);
   const head = useMemo(() => model.getObjectByName('head'), [model]);

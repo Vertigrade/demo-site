@@ -9,8 +9,9 @@ import { useExpedition } from '@/lib/expedition-store';
 import { orbitalAudio } from '@/lib/audio-engine';
 import { ROCKS } from './navigation';
 import { SkyDome, BiologicalWeather } from './atmosphere';
+import { assetPath } from '@/lib/config';
 function Terrain() {
-  const maps = useTexture(['/textures/basalt-color.png', '/textures/basalt-normal.png', '/textures/basalt-roughness.png']);
+  const maps = useTexture([assetPath('/textures/basalt-color.png'), assetPath('/textures/basalt-normal.png'), assetPath('/textures/basalt-roughness.png')]);
   useEffect(() => { maps.forEach((t, i) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(22, 22); t.anisotropy = 4; if (i === 0) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; }); }, [maps]);
   const geometry = useMemo(() => { const g = new THREE.PlaneGeometry(168, 168, 160, 160); g.rotateX(-Math.PI / 2); const p = g.attributes.position; const colors = []; const c = new THREE.Color(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), h = terrainHeight(x, z); p.setY(i, h - .05); c.setRGB(.31 + h * .06, .35 + h * .06, .41 + h * .06); colors.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); g.computeVertexNormals(); return g; }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);

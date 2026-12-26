@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { ACHIEVEMENTS, REGIONS, SPECIMENS, UPGRADES, getChapter, regionById, specimenById, type RegionId, type Vec3 } from './orbital-data';
 import { newProfile, validateProfile, type Profile, type Settings } from './profile';
+import { IS_STATIC_DEMO } from './config';
 export type Mode = 'home' | 'explore' | 'ship' | 'cockpit' | 'flight' | 'arrival';
 export type Panel = 'missions' | 'map' | 'research' | 'settings' | 'help' | 'profile' | 'photo' | 'puzzle' | 'transmission' | null;
 export interface Notice { id: number; title: string; text: string; }
@@ -88,6 +89,7 @@ export const useExpedition = create<ExpeditionState>()(persist((set, get) => ({
   importProfile: input => { const profile = validateProfile(input); if (!profile) return false; set({ profile: withAchievements(profile), cloud: null, syncStatus: 'Imported local profile · cloud disconnected' }); get().notify('PROFILE RESTORED', 'Validated expedition data loaded successfully.'); return true; },
   reset: () => set({ profile: newProfile(), mode: 'home', panel: null, cloud: null, position: [0, 0, 3], region: 'landing', scanId: null, waypoint: null, selected: null, engines: false, syncStatus: 'Local save active' }),
   saveCloud: async () => {
+    if (IS_STATIC_DEMO) { set({ syncStatus: 'Cloud save is disabled in this demo. Your local save is active.' }); return; }
     const s = get(); set({ syncStatus: 'Synchronizing…' });
     try {
       const res = await fetch(s.cloud ? '/api/expedition/' + s.cloud.id : '/api/expedition', { method: s.cloud ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', ...(s.cloud ? { Authorization: 'Bearer ' + s.cloud.key } : {}) }, body: JSON.stringify({ profile: s.profile }) });
@@ -97,6 +99,7 @@ export const useExpedition = create<ExpeditionState>()(persist((set, get) => ({
     } catch (e) { set({ syncStatus: e instanceof Error ? e.message : 'Cloud unavailable; local save is safe.' }); }
   },
   restoreCloud: async code => {
+    if (IS_STATIC_DEMO) { set({ syncStatus: 'Cloud save is disabled in this demo. Import a local JSON backup instead.' }); return; }
     const [id, key] = code.trim().split('.'); if (!id || !key) { set({ syncStatus: 'Enter the complete recovery code.' }); return; }
     try { const r = await fetch('/api/expedition/' + encodeURIComponent(id), { headers: { Authorization: 'Bearer ' + key } }); const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Restore failed'); const p = validateProfile(d.profile); if (!p) throw new Error('Invalid remote profile'); set({ profile: withAchievements(p), cloud: { id, key }, syncStatus: 'Cloud profile restored' }); get().notify('EXPEDITION RESTORED', 'Welcome back, ' + p.callsign + '.'); } catch (e) { set({ syncStatus: e instanceof Error ? e.message : 'Restore failed' }); }
   },
