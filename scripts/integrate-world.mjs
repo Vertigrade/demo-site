@@ -1,0 +1,16 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const file = 'src/components/world/scene.tsx';
+let s = readFileSync(file, 'utf8');
+const start = s.indexOf('const UP = new THREE.Vector3');
+const end = s.indexOf('function Pathfinder(');
+if (start >= 0 && end > start) s = s.slice(0, start) + s.slice(end);
+const cameraStart = s.indexOf('function CameraRig(');
+const cameraEnd = s.indexOf('function Capture(');
+if (cameraStart >= 0 && cameraEnd > cameraStart) s = s.slice(0, cameraStart) + s.slice(cameraEnd);
+s = s.replace("import { findPath, isBlocked } from './navigation';", "import Astronaut from './character';\nimport { CameraRig, useMovementKeys } from './controls';");
+s = s.replaceAll('useKeys()', 'useMovementKeys()');
+s = s.replace('<PlanetEnvironment low={low} />', '<ReflectionEnvironment /><PlanetEnvironment low={low} />');
+s = s.replace('<group position={[p[0], 0, p[2]]}>', '<group position={[p[0], terrainHeight(p[0], p[2]), p[2]]}>');
+writeFileSync(file, s);
+const assets = 'scripts/build-assets.ts'; let a = readFileSync(assets, 'utf8'); a = a.replace('binary: true, onlyVisible: true, copyright:', "binary: true, onlyVisible: true, animations: name === 'astronaut' ? createAstronautAnimations() : [], copyright:"); writeFileSync(assets, a);
+console.log('Integrated modular animated character, camera rig, and reflection environment.');
