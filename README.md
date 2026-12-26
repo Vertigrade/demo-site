@@ -1,7 +1,11 @@
 # ORBITAL
 ## Beyond Earth. Beyond Imagination.
 
-An original, fictional first-contact expedition and portfolio concept for **VERTIGRADE**. ORBITAL is not a space agency, real mission, or commercial client project.
+An original, fictional 3D first-contact expedition and portfolio concept for **VERTIGRADE** built with Next.js, React Three Fiber, and Three.js. ORBITAL is not a space agency, real mission, or commercial client project.
+
+**Live Demo:** https://vertigrade.github.io/demo-site/
+
+> **Note:** Cloud save (PostgreSQL synchronization) is **disabled in this live demo** because GitHub Pages hosts static files only. All 3D exploration, scanning, journal entries, achievements, and browser-based local saves (including JSON export/import) work fully without a server.
 
 The ZIP extracts into a single `ORBITAL/` folder. It contains the runnable application, original procedural model sources and exported animated GLBs, generated PBR textures, original audio previews, cinematic artwork, local fonts and their licenses, PostgreSQL schema, browser tests, and this documentation. It does **not** contain dependencies, build caches, secrets, or the ZIP itself.
 
